@@ -680,6 +680,15 @@
       background: #fff;
     }
 
+    .lightbox-video {
+      display: none;
+      width: 100%;
+      max-height: min(75vh, 720px);
+      border-radius: 10px;
+      background: #000;
+      outline: none;
+    }
+
     .credential-thumb--doc .credential-doc-fallback {
       display: none;
       position: absolute;
@@ -1468,6 +1477,95 @@
       line-height: 1.65;
     }
 
+    .project-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 1.25rem;
+      padding-top: 1rem;
+      border-top: 1px solid var(--border);
+    }
+
+    .project-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.7rem;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 0.45rem 0.85rem;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 212, 170, 0.28);
+      background: rgba(0, 212, 170, 0.06);
+      color: var(--accent);
+      transition: transform 0.3s var(--ease-out-expo), border-color 0.3s ease, background 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .project-link::after {
+      content: '↗';
+      font-size: 0.75rem;
+      opacity: 0.6;
+      transition: transform 0.3s var(--ease-out-expo), opacity 0.3s ease;
+    }
+
+    .project-link:hover {
+      border-color: rgba(0, 212, 170, 0.55);
+      background: rgba(0, 212, 170, 0.14);
+      color: var(--text);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0, 212, 170, 0.12);
+    }
+
+    .project-link:hover::after {
+      opacity: 1;
+      transform: translate(2px, -2px);
+    }
+
+    .project-link--live {
+      border-color: rgba(0, 168, 255, 0.35);
+      background: rgba(0, 168, 255, 0.08);
+      color: var(--accent-secondary);
+    }
+
+    .project-link--live::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-secondary);
+      box-shadow: 0 0 10px rgba(0, 168, 255, 0.7);
+      animation: livePulse 2s ease-in-out infinite;
+    }
+
+    .project-link--live:hover {
+      border-color: rgba(0, 168, 255, 0.55);
+      background: rgba(0, 168, 255, 0.14);
+      box-shadow: 0 6px 20px rgba(0, 168, 255, 0.12);
+    }
+
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.55; transform: scale(0.85); }
+    }
+
+    .project-link--video::before {
+      content: '▶';
+      font-size: 0.55rem;
+      line-height: 1;
+      margin-right: -0.1rem;
+    }
+
+    .project-link--video::after {
+      content: none;
+    }
+
+    .project-link--video:hover::after {
+      transform: none;
+    }
+
     /* ─── Skills ─── */
     .skills-wrapper {
       display: flex;
@@ -2029,6 +2127,10 @@
             <span class="tag">PostgreSQL</span>
           </div>
           <p class="project-desc">Full-stack event planning app with RSVP tracking, budget visualization, deployed on Streamlit Cloud.</p>
+          <div class="project-links">
+            <a href="https://github.com/yuvika-pabba/happenly" class="project-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="https://happenly.streamlit.app/" class="project-link project-link--live" target="_blank" rel="noopener noreferrer">Live app</a>
+          </div>
         </article>
 
         <article class="project-card flip-reveal" style="--i: 2">
@@ -2042,6 +2144,9 @@
             <span class="tag">SQL</span>
           </div>
           <p class="project-desc">Book exchange platform for university students — reduced textbook costs by 40%.</p>
+          <div class="project-links">
+            <a href="https://github.com/yuvika-pabba/solaris-scrolls" class="project-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </div>
         </article>
 
         <article class="project-card flip-reveal" style="--i: 3">
@@ -2055,6 +2160,9 @@
             <span class="tag">Firebase</span>
           </div>
           <p class="project-desc">Location-based iOS app with MVVM architecture — 30% dev efficiency improvement.</p>
+          <div class="project-links">
+            <a href="https://github.com/yuvika-pabba/tripvisaapp" class="project-link" target="_blank" rel="noopener noreferrer">GitHub</a>
+          </div>
         </article>
 
         <article class="project-card flip-reveal" style="--i: 4">
@@ -2068,6 +2176,9 @@
             <span class="tag">LEGO EV3</span>
           </div>
           <p class="project-desc">Autonomous obstacle-avoidance robot using ultrasonic sensors.</p>
+          <div class="project-links">
+            <a href="assets/sensory-robot-car-demo.mov" class="project-link project-link--video" data-lightbox="assets/sensory-robot-car-demo.mov" data-caption="Sensory Robot Car — Demo">Demo video</a>
+          </div>
         </article>
 
       </div>
@@ -2248,9 +2359,29 @@
       if (!lb || !img) return;
 
       let pdfFrame = document.getElementById('lightbox-pdf');
+      let videoEl = document.getElementById('lightbox-video');
 
       function isPdfUrl(url) {
         return /\.pdf($|\?)/i.test(url || '');
+      }
+
+      function isVideoUrl(url) {
+        return /\.(mov|mp4|webm|ogg)($|\?)/i.test(url || '');
+      }
+
+      function hideAllMedia() {
+        img.style.display = 'none';
+        img.removeAttribute('src');
+        if (pdfFrame) {
+          pdfFrame.style.display = 'none';
+          pdfFrame.removeAttribute('src');
+        }
+        if (videoEl) {
+          videoEl.pause();
+          videoEl.removeAttribute('src');
+          videoEl.load();
+          videoEl.style.display = 'none';
+        }
       }
 
       function ensurePdfFrame() {
@@ -2263,6 +2394,18 @@
         return pdfFrame;
       }
 
+      function ensureVideoEl() {
+        if (videoEl) return videoEl;
+        videoEl = document.createElement('video');
+        videoEl.id = 'lightbox-video';
+        videoEl.className = 'lightbox-video';
+        videoEl.controls = true;
+        videoEl.playsInline = true;
+        videoEl.setAttribute('controlsList', 'nodownload');
+        wrap?.appendChild(videoEl);
+        return videoEl;
+      }
+
       function open(trigger) {
         const src = trigger.getAttribute('data-lightbox');
         const caption = trigger.getAttribute('data-caption') || '';
@@ -2272,19 +2415,20 @@
           (pdfSrc ? pdfSrc.split('/').pop() : 'document.pdf');
 
         if (cap) cap.textContent = caption;
+        hideAllMedia();
 
-        if (isPdfUrl(src)) {
+        if (isVideoUrl(src)) {
+          const video = ensureVideoEl();
+          video.style.display = 'block';
+          video.src = src;
+          video.setAttribute('aria-label', caption);
+          video.play().catch(() => {});
+        } else if (isPdfUrl(src)) {
           const frame = ensurePdfFrame();
-          img.style.display = 'none';
-          img.removeAttribute('src');
           frame.style.display = 'block';
           frame.title = caption;
           frame.src = src;
         } else {
-          if (pdfFrame) {
-            pdfFrame.style.display = 'none';
-            pdfFrame.removeAttribute('src');
-          }
           img.style.display = 'block';
           img.src = src;
           img.alt = caption;
@@ -2310,14 +2454,8 @@
         lb.setAttribute('aria-hidden', 'true');
         document.documentElement.classList.remove('lightbox-open');
         document.body.style.overflow = '';
-        setTimeout(() => {
-          img.removeAttribute('src');
-          img.style.display = 'block';
-          if (pdfFrame) {
-            pdfFrame.removeAttribute('src');
-            pdfFrame.style.display = 'none';
-          }
-        }, 300);
+        hideAllMedia();
+        img.style.display = 'block';
       }
 
       document.addEventListener('click', e => {
