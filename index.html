@@ -1742,6 +1742,32 @@
       display: block;
     }
 
+    .form-error {
+      display: none;
+      margin-top: 1rem;
+      padding: 0.75rem;
+      background: rgba(255, 80, 80, 0.08);
+      border: 1px solid rgba(255, 100, 100, 0.3);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: #ff8a8a;
+      text-align: center;
+    }
+
+    .form-error.show {
+      display: block;
+    }
+
+    .contact-form .btn.is-loading {
+      opacity: 0.75;
+      cursor: wait;
+      pointer-events: none;
+    }
+
+    .contact-form .btn:disabled {
+      cursor: wait;
+    }
+
     /* ─── Footer ─── */
     footer {
       padding: 2rem 1.5rem;
@@ -2321,8 +2347,9 @@
           <label for="message">Message</label>
           <textarea id="message" name="message" required placeholder="Your message..."></textarea>
         </div>
-        <button type="submit" class="btn btn-primary magnetic">Send Message</button>
-        <p class="form-success" id="form-success">Thanks for reaching out! I'll get back to you soon.</p>
+        <button type="submit" class="btn btn-primary magnetic" id="contact-submit">Send Message</button>
+        <p class="form-success" id="form-success" role="status" aria-live="polite">Thanks for reaching out! I'll get back to you soon.</p>
+        <p class="form-error" id="form-error" role="alert" aria-live="assertive">Something went wrong. Please try again or email me at yuvikapabba22@gmail.com.</p>
       </form>
     </div>
   </section>
@@ -2344,6 +2371,7 @@
     </div>
   </div>
 
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <script>
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     const isTouchDevice = window.matchMedia('(hover: none), (pointer: coarse)').matches;
@@ -3043,14 +3071,56 @@
       });
     })();
 
-    // ─── Contact form ───
-    document.getElementById('contact-form').addEventListener('submit', e => {
-      e.preventDefault();
-      const success = document.getElementById('form-success');
-      success.classList.add('show');
-      e.target.reset();
-      setTimeout(() => success.classList.remove('show'), 5000);
-    });
+    // ─── Contact form (EmailJS) ───
+    (function initContactForm() {
+      const form = document.getElementById('contact-form');
+      const submitBtn = document.getElementById('contact-submit');
+      const successEl = document.getElementById('form-success');
+      const errorEl = document.getElementById('form-error');
+      const SUBMIT_LABEL = 'Send Message';
+      const LOADING_LABEL = 'Sending...';
+
+      if (!form || !submitBtn) return;
+
+      emailjs.init({ publicKey: 'f4PWfuPijwxrhyDi0' });
+
+      function hideStatus() {
+        successEl?.classList.remove('show');
+        errorEl?.classList.remove('show');
+      }
+
+      function setLoading(loading) {
+        submitBtn.disabled = loading;
+        submitBtn.classList.toggle('is-loading', loading);
+        submitBtn.textContent = loading ? LOADING_LABEL : SUBMIT_LABEL;
+        form.querySelectorAll('input, textarea').forEach(el => { el.disabled = loading; });
+      }
+
+      form.addEventListener('submit', e => {
+        e.preventDefault();
+        hideStatus();
+
+        const templateParams = {
+          name: form.name.value.trim(),
+          email: form.email.value.trim(),
+          message: form.message.value.trim(),
+        };
+
+        setLoading(true);
+
+        emailjs.send('service_1j8v1zj', 'template_mcdeyan', templateParams)
+          .then(() => {
+            form.reset();
+            successEl?.classList.add('show');
+            setTimeout(() => successEl?.classList.remove('show'), 5000);
+          })
+          .catch(err => {
+            console.error('EmailJS error:', err);
+            errorEl?.classList.add('show');
+          })
+          .finally(() => setLoading(false));
+      });
+    })();
   </script>
 </body>
 </html>
